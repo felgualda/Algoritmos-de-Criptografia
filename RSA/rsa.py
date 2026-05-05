@@ -2,8 +2,6 @@ import random
 import math
     
 def miller_rabin(n, k):
-    # Retorna FALSE se número for composto
-    # Retorna TRUE se número for provavelmente primo
 
     if n < 2: return False
     if n == 2 or n == 3: return True
@@ -65,26 +63,28 @@ def generate_keys():
 
     return n, e, d
 
-def encrypt(message, e, n):
-    m_bytes = message.encode('utf-8')
-    M = int.from_bytes(m_bytes, byteorder='big')
+def encrypt(data, e, n):
+    M = int.from_bytes(data, byteorder='big')
     C = pow(M, e, n)
 
-    return C
+    tamanho_n = (n.bit_length() + 7) // 8
+    return C.to_bytes(tamanho_n, byteorder='big')
 
-def decrypt(message, d, n):
+def decrypt(cipher_bytes, d, n):
 
-    M_recuperado = pow(message, d, n)
+    C = int.from_bytes(cipher_bytes, byteorder='big')
 
-    m_bytes_recuperado = M_recuperado.to_bytes((M_recuperado.bit_length() + 7)//8, byteorder='big')
-    return m_bytes_recuperado.decode('utf-8')
+    M_recuperado = pow(C, d, n)
+
+    tamanho_m = (M_recuperado.bit_length() + 7) // 8
+    return M_recuperado.to_bytes(tamanho_m, byteorder='big')
 
 public_n, public_e, private_d = generate_keys()
 
 mensagem = "Oi, bom dia"
 
-cifrado = encrypt(mensagem,public_e,public_n)
+cifrado = encrypt(mensagem.encode('utf-8'),public_e,public_n)
 
-decifrado = decrypt(cifrado,private_d,public_n)
+decifrado = decrypt(cifrado,private_d,public_n).decode('utf-8')
 
 print(decifrado)
