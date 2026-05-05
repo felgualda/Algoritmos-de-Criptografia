@@ -65,21 +65,26 @@ def generate_keys():
 
     return n, e, d
 
+def encrypt(message, e, n):
+    m_bytes = message.encode('utf-8')
+    M = int.from_bytes(m_bytes, byteorder='big')
+    C = pow(M, e, n)
+
+    return C
+
+def decrypt(message, d, n):
+
+    M_recuperado = pow(message, d, n)
+
+    m_bytes_recuperado = M_recuperado.to_bytes((M_recuperado.bit_length() + 7)//8, byteorder='big')
+    return m_bytes_recuperado.decode('utf-8')
+
 public_n, public_e, private_d = generate_keys()
 
-mensagem = "Olá Pedro"
-m_bytes = mensagem.encode('utf-8')
-M = int.from_bytes(m_bytes, byteorder='big')
+mensagem = "Oi, bom dia"
 
-C = pow(M, public_e, public_n)
+cifrado = encrypt(mensagem,public_e,public_n)
 
-C_interceptado = C.to_bytes((C.bit_length() + 7)//8, byteorder='big')
-print(f"Texto Decifrado: {C_interceptado.decode('utf-8')}")
+decifrado = decrypt(cifrado,private_d,public_n)
 
-M_recuperado = pow(C, private_d, public_n)
-
-m_bytes_recuperado = M_recuperado.to_bytes((M_recuperado.bit_length() + 7)//8, byteorder='big')
-print(f"Texto Decifrado: {m_bytes_recuperado.decode('utf-8')}")
-
-
-#print(f"{a} é primo? {miller_rabin(a,1)}")
+print(decifrado)
